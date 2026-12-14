@@ -1,4 +1,3 @@
-import { PDFParse } from "pdf-parse";
 import { createNote, findUserById } from "../services/dataStore.js";
 import { generateNotesContent } from "../services/gemini.services.js";
 import { buildPrompt } from "../utils/promptBuilder.js";
@@ -32,6 +31,16 @@ const extractTextFromFile = async (file) => {
     file.mimetype === "application/pdf" || /\.pdf$/i.test(file.originalname || "");
 
   if (isPdf) {
+    if (typeof globalThis.DOMMatrix === "undefined") {
+      globalThis.DOMMatrix = class DOMMatrix {};
+    }
+    if (typeof globalThis.ImageData === "undefined") {
+      globalThis.ImageData = class ImageData {};
+    }
+    if (typeof globalThis.Path2D === "undefined") {
+      globalThis.Path2D = class Path2D {};
+    }
+    const { PDFParse } = await import("pdf-parse");
     const parser = new PDFParse({ data: file.buffer });
     try {
       const textResult = await parser.getText();
