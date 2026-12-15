@@ -37,11 +37,11 @@ function App() {
   return (
     <>
       <Routes>
-        <Route path="/" element={userData ? <Home /> : <Navigate to="/auth" replace />} />
+        <Route path="/" element={<Home />} />
         <Route path="/auth" element={userData ? <Navigate to="/" replace /> : <Auth />} />
         <Route path="/history" element={userData ? <History /> : <Navigate to="/auth" replace />} />
-        <Route path="/notes" element={userData ? <Notes /> : <Navigate to="/auth" replace />} />
-        <Route path="*" element={<Navigate to={userData ? "/" : "/auth"} replace />} />
+        <Route path="/notes" element={<Notes />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <LanguageSettingsModal />
     </>

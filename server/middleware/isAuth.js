@@ -1,13 +1,17 @@
 import jwt from "jsonwebtoken";
 import { getJwtSecret } from "../utils/config.js";
 
+const extractToken = (req) => {
+  if (req.cookies?.token) return req.cookies.token;
+  if (req.headers.authorization?.startsWith("Bearer ")) {
+    return req.headers.authorization.split(" ")[1];
+  }
+  return null;
+};
+
 const isAuth = async (req, res, next) => {
   try {
-    let token = req.cookies?.token;
-
-    if (!token && req.headers.authorization?.startsWith("Bearer ")) {
-      token = req.headers.authorization.split(" ")[1];
-    }
+    const token = extractToken(req);
 
     if (!token) {
       return res.status(401).json({ message: "Authentication required" });
@@ -26,6 +30,22 @@ const isAuth = async (req, res, next) => {
     }
     return res.status(500).json({ message: `Auth verification error: ${error.message}` });
   }
+};
+
+/** Attach req.userId when a valid session cookie/token exists, otherwise continue as guest. */
+export const optionalAuth = async (req, res, next) => {
+  try {
+    const token = extractToken(req);
+    if (token) {
+      const verifyToken = jwt.verify(token, getJwtSecret());
+      if (verifyToken?.userId) {
+        req.userId = verifyToken.userId;
+      }
+    }
+  } catch {
+    req.userId = null;
+  }
+  next();
 };
 
 export default isAuth;

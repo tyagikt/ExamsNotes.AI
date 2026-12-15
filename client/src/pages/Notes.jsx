@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import TopicForm from "../components/TopicForm";
 import Sidebar from "../components/Sidebar";
 import FinalResult from "../components/FinalResult";
@@ -8,6 +9,7 @@ import { usePreferences } from "../context/PreferencesContext";
 
 function Notes() {
   const navigate = useNavigate();
+  const { userData } = useSelector((state) => state.user);
   const { preferences, toggleTheme, setIsSettingsOpen } = usePreferences();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -46,12 +48,21 @@ function Notes() {
           >
             {preferences.theme === "dark" ? "☀️ Light" : "🌙 Dark"}
           </button>
-          <button
-            onClick={() => navigate("/history")}
-            className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-white/10 border border-white/20 text-white hover:bg-white/20 transition flex items-center gap-2 cursor-pointer"
-          >
-            📚 Your Notes
-          </button>
+          {userData ? (
+            <button
+              onClick={() => navigate("/history")}
+              className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-white/10 border border-white/20 text-white hover:bg-white/20 transition flex items-center gap-2 cursor-pointer"
+            >
+              📚 Your Notes
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate("/auth")}
+              className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-black hover:bg-gray-200 transition cursor-pointer"
+            >
+              Sign In
+            </button>
+          )}
         </div>
       </motion.header>
 

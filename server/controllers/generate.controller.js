@@ -100,8 +100,8 @@ export const generateNotes = async (req, res) => {
       });
     }
 
-    const user = await findUserById(req.userId);
-    if (!user) {
+    const user = req.userId ? await findUserById(req.userId) : null;
+    if (req.userId && !user) {
       return res.status(404).json({ message: "User not found" });
     }
 
@@ -132,29 +132,33 @@ export const generateNotes = async (req, res) => {
       includeChart,
     });
 
-    const saved = await createNote({
-      userId: req.userId,
-      topic: cleanTopic,
-      classLevel,
-      examType,
-      revisionMode,
-      includeDiagram,
-      includeChart,
-      hasStudyMaterial: Boolean(combinedMaterial),
-      sourceFileName,
-      marksFormats,
-      language: aiResponse.language || language,
-      content: aiResponse,
-    });
+    let noteId = null;
+    if (user) {
+      const saved = await createNote({
+        userId: req.userId,
+        topic: cleanTopic,
+        classLevel,
+        examType,
+        revisionMode,
+        includeDiagram,
+        includeChart,
+        hasStudyMaterial: Boolean(combinedMaterial),
+        sourceFileName,
+        marksFormats,
+        language: aiResponse.language || language,
+        content: aiResponse,
+      });
 
-    if (!saved) {
-      return res.status(404).json({ message: "User not found" });
+      if (!saved) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      noteId = saved.notes._id;
     }
 
     return res.status(200).json({
       data: aiResponse,
       topic: cleanTopic,
-      noteId: saved.notes._id,
+      noteId,
       isDemo: Boolean(aiResponse.isDemo),
     });
   } catch (error) {

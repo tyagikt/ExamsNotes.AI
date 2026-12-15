@@ -1,6 +1,6 @@
 import express from "express";
 import multer from "multer";
-import isAuth from "../middleware/isAuth.js";
+import isAuth, { optionalAuth } from "../middleware/isAuth.js";
 import { generateNotes } from "../controllers/generate.controller.js";
 import {
   deleteNotes,
@@ -40,9 +40,9 @@ const handleOptionalUpload = (req, res, next) => {
 
 const notesRouter = express.Router();
 
-notesRouter.post("/generate-notes", isAuth, handleOptionalUpload, generateNotes);
-notesRouter.post("/translate", isAuth, translateNotes);
-notesRouter.post("/translate-text", isAuth, translateQuestionText);
+notesRouter.post("/generate-notes", optionalAuth, handleOptionalUpload, generateNotes);
+notesRouter.post("/translate", optionalAuth, translateNotes);
+notesRouter.post("/translate-text", optionalAuth, translateQuestionText);
 notesRouter.get("/getnotes", isAuth, getMyNotes);
 notesRouter.get("/:id", isAuth, getSingleNotes);
 notesRouter.delete("/:id", isAuth, deleteNotes);

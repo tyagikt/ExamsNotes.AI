@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
 import { FcGoogle } from "react-icons/fc";
+import { useNavigate } from "react-router-dom";
 import { signInWithPopup } from "firebase/auth";
 import { auth, isFirebaseConfigured, provider } from "../utils/firebase";
 import axios from "axios";
@@ -10,6 +11,7 @@ import { setUserData } from "../redux/userSlice";
 import { usePreferences } from "../context/PreferencesContext";
 
 function Auth() {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { preferences, toggleTheme, setIsSettingsOpen } = usePreferences();
   const [mode, setMode] = useState("login"); // "login" | "register"
@@ -89,7 +91,7 @@ function Auth() {
         transition={{ duration: 0.8 }}
         className="max-w-7xl mx-auto mt-8 rounded-2xl bg-black/80 dark:bg-slate-900/90 backdrop-blur-xl border border-white/10 px-8 py-6 shadow-[0_20px_45px_rgba(0,0,0,0.6)] flex items-center justify-between gap-4 flex-wrap"
       >
-        <div>
+        <div onClick={() => navigate("/")} className="cursor-pointer">
           <h1 className="text-2xl font-bold bg-linear-to-r from-white via-gray-300 to-white bg-clip-text text-transparent">
             ExamNotes AI
           </h1>
@@ -98,7 +100,14 @@ function Auth() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-medium hover:bg-white/20 transition cursor-pointer"
+          >
+            ← Home
+          </button>
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}

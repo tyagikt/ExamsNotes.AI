@@ -48,12 +48,14 @@ function Navbar() {
         >
           Generate Notes
         </button>
-        <button
-          onClick={() => navigate("/history")}
-          className="hidden sm:inline-flex px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-white text-sm hover:bg-white/20 transition cursor-pointer"
-        >
-          History
-        </button>
+        {userData && (
+          <button
+            onClick={() => navigate("/history")}
+            className="hidden sm:inline-flex px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-white text-sm hover:bg-white/20 transition cursor-pointer"
+          >
+            History
+          </button>
+        )}
 
         <button
           type="button"
@@ -73,57 +75,67 @@ function Navbar() {
           {preferences.theme === "dark" ? "☀️" : "🌙"}
         </button>
 
-        <div className="relative">
-          <motion.div
-            onClick={() => setShowProfile(!showProfile)}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.97 }}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white text-sm shadow-md cursor-pointer"
-          >
-            <span className="text-lg font-semibold">{initial}</span>
-          </motion.div>
+        {userData ? (
+          <div className="relative">
+            <motion.div
+              onClick={() => setShowProfile(!showProfile)}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.97 }}
+              className="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white text-sm shadow-md cursor-pointer"
+            >
+              <span className="text-lg font-semibold">{initial}</span>
+            </motion.div>
 
-          <AnimatePresence>
-            {showProfile && (
-              <motion.div
-                initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 10, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-                className="absolute right-0 mt-4 w-56 rounded-2xl bg-black/90 dark:bg-slate-900 backdrop-blur-xl border border-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.7)] p-3 text-white"
-              >
-                <div className="px-4 py-2 mb-1">
-                  <p className="text-sm font-semibold truncate">{userData?.name}</p>
-                  <p className="text-xs text-gray-400 truncate">{userData?.email}</p>
-                </div>
-                <div className="h-px bg-white/10 mx-2 my-1" />
-                <MenuItem
-                  text="Generate Notes"
-                  onClick={() => {
-                    setShowProfile(false);
-                    navigate("/notes");
-                  }}
-                />
-                <MenuItem
-                  text="History"
-                  onClick={() => {
-                    setShowProfile(false);
-                    navigate("/history");
-                  }}
-                />
-                <MenuItem
-                  text="Language & Voice Settings"
-                  onClick={() => {
-                    setShowProfile(false);
-                    setIsSettingsOpen(true);
-                  }}
-                />
-                <div className="h-px bg-white/10 mx-2 my-1" />
-                <MenuItem text="Sign Out" red onClick={handleSignOut} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <AnimatePresence>
+              {showProfile && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 10, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute right-0 mt-4 w-56 rounded-2xl bg-black/90 dark:bg-slate-900 backdrop-blur-xl border border-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.7)] p-3 text-white"
+                >
+                  <div className="px-4 py-2 mb-1">
+                    <p className="text-sm font-semibold truncate">{userData?.name}</p>
+                    <p className="text-xs text-gray-400 truncate">{userData?.email}</p>
+                  </div>
+                  <div className="h-px bg-white/10 mx-2 my-1" />
+                  <MenuItem
+                    text="Generate Notes"
+                    onClick={() => {
+                      setShowProfile(false);
+                      navigate("/notes");
+                    }}
+                  />
+                  <MenuItem
+                    text="History"
+                    onClick={() => {
+                      setShowProfile(false);
+                      navigate("/history");
+                    }}
+                  />
+                  <MenuItem
+                    text="Language & Voice Settings"
+                    onClick={() => {
+                      setShowProfile(false);
+                      setIsSettingsOpen(true);
+                    }}
+                  />
+                  <div className="h-px bg-white/10 mx-2 my-1" />
+                  <MenuItem text="Sign Out" red onClick={handleSignOut} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => navigate("/auth")}
+            className="px-4 py-2 rounded-full bg-white text-black font-semibold text-xs sm:text-sm hover:bg-gray-200 transition cursor-pointer"
+          >
+            Sign In
+          </button>
+        )}
       </div>
     </motion.div>
   );
