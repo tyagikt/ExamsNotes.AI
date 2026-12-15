@@ -1,7 +1,7 @@
 import { isGeminiConfigured } from "../utils/config.js";
 import { resolveTargetLanguage } from "./language.service.js";
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-3-flash-preview";
 const ALL_MARKS = ["2", "3", "5", "10", "15"];
 
 const normalizeMarksList = (arr) => {
@@ -564,9 +564,8 @@ export const generateNotesContent = async (prompt, options = {}) => {
 
   const modelsToTry = [
     DEFAULT_MODEL,
-    "gemini-3.8-flash",
-    "gemini-3.7-flash",
-    "gemini-3.6-flash",
+    "gemini-3-flash-preview",
+    "gemini-flash-lite-latest",
     "gemini-3.5-flash-lite",
   ].filter((v, i, arr) => v && arr.indexOf(v) === i);
 
@@ -580,6 +579,7 @@ export const generateNotesContent = async (prompt, options = {}) => {
         headers: {
           "Content-Type": "application/json",
         },
+        signal: AbortSignal.timeout(25000),
         body: JSON.stringify({
           contents: [
             {

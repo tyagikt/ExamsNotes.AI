@@ -1,6 +1,6 @@
 import { isGeminiConfigured } from "../utils/config.js";
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
 
 const HINGLISH_MARKERS = new Set([
   "kya",
@@ -88,9 +88,8 @@ export const resolveTargetLanguage = (requested, sourceText = "") => {
 const callGeminiJson = async (prompt) => {
   const modelsToTry = [
     DEFAULT_MODEL,
-    "gemini-3.8-flash",
-    "gemini-3.7-flash",
-    "gemini-3.6-flash",
+    "gemini-flash-lite-latest",
+    "gemini-3-flash-preview",
     "gemini-3.5-flash-lite",
   ].filter((v, i, arr) => v && arr.indexOf(v) === i);
 
@@ -102,6 +101,7 @@ const callGeminiJson = async (prompt) => {
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(18000),
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
